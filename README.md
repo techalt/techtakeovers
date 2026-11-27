@@ -94,19 +94,3 @@ If the page is stale, check the invalidation status and confirm the CloudFront d
 ```bash
 aws s3 ls s3://techtakeovers.com/ --recursive --profile default
 ```
-
-## Observed S3 Deployment
-
-An `aws s3 ls s3://techtakeovers.com --recursive --profile default` listing provided on 2026-11-27 showed the expected static-export structure: `index.html`, `404.html`, `index.txt`, and `_next/static/` JavaScript, CSS, font, and manifest assets. The listed S3 objects had last-modified timestamps from 2025-07-28.
-
-That bucket listing showed Next.js build ID `yp_-hg7DtKQTkZRvYYsnY` and page chunk `page-a4621564e2bda49d.js`. The current local `out/` has the same build ID and page chunk name, and its visible page content matches the source and the observed live page. This is strong evidence that the local export corresponds to the S3 deployment snapshot, though matching names alone do not prove every object is byte-for-byte identical. A bucket listing does not show whether CloudFront is serving cached objects; invalidate the relevant distribution paths after deployment when needed.
-
-## Hosting Details
-
-- Domain registrar: Namecheap
-- Origin storage: AWS S3
-- CDN: AWS CloudFront
-- Deployment artifact: `out/`
-- Rendering model: static export; no Next.js server is required at runtime
-
-The page also references an image hosted by `static.readdy.ai` and Remix Icon CSS hosted by `cdnjs.cloudflare.com`. Those resources are external to the S3 export and must remain reachable for the corresponding content or styling to load.

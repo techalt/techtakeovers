@@ -8,9 +8,11 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [videoPlaybackError, setVideoPlaybackError] = useState(false);
+  const [isBrandRevealVisible, setIsBrandRevealVisible] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const exploreButtonRef = useRef<HTMLButtonElement>(null);
+  const brandRevealRef = useRef<HTMLElement>(null);
   const fullText = "Life after tech...";
 
   useEffect(() => {
@@ -48,6 +50,24 @@ export default function Home() {
 
     return () => observer.disconnect();
   }, [isTyping]);
+
+  useEffect(() => {
+    const section = brandRevealRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsBrandRevealVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isVideoOpen) return;
@@ -244,23 +264,33 @@ export default function Home() {
 
       {/* Parallax Sections */}
       <div className="relative z-10">
-        {/* Section 1 - Image Section */}
-        <div className="min-h-screen flex items-center justify-center relative">
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-pink-400/5 to-purple-500/5"
-            style={{
-              transform: `translateY(${scrollY * 0.3}px)`,
-              transition: 'transform 0.1s linear'
-            }}
-          ></div>
-          <div className="text-center max-w-4xl px-4 relative z-10">
+        <section
+          ref={brandRevealRef}
+          aria-label="Tech Takeovers logo reveal"
+          className="relative flex min-h-[72vh] items-center justify-center overflow-hidden px-6"
+        >
+          <div className="relative w-[82vw] max-w-3xl [perspective:1200px]">
             <img
-              src="https://static.readdy.ai/image/469a5d81c6ae18722139ae3c446c9e61/f53d76b9279b85f29badebfeb5f0e674.png"
+              src="/horizontal-tto-inversed.svg"
               alt="Tech Takeovers"
-              className="w-full max-w-3xl mx-auto h-auto object-contain"
+              className="relative z-10 block w-full object-contain transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+              style={{
+                opacity: isBrandRevealVisible ? 1 : 0,
+                transform: isBrandRevealVisible
+                  ? 'rotateY(0deg) scale(1)'
+                  : 'rotateY(-78deg) scale(0.9)',
+                filter: 'drop-shadow(0 0 2px rgba(239,248,255,0.92)) drop-shadow(0 0 18px rgba(236,72,153,0.42))',
+                backfaceVisibility: 'hidden',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className={`brand-scan pointer-events-none absolute inset-y-0 -left-1/4 z-20 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/75 to-transparent blur-sm ${
+                isBrandRevealVisible ? 'brand-scan-active' : 'opacity-0'
+              }`}
             />
           </div>
-        </div>
+        </section>
 
         {/* Section 2
         <div className="min-h-screen flex items-center justify-center relative">
@@ -399,6 +429,20 @@ export default function Home() {
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-15px); }
+        }
+
+        @keyframes brand-scan {
+          0% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+          18% { opacity: 0.85; }
+          100% { transform: translateX(560%) skewX(-18deg); opacity: 0; }
+        }
+
+        .brand-scan-active {
+          animation: brand-scan 1.2s 0.25s ease-out both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .brand-scan-active { display: none; }
         }
       `}</style>
     </div>
