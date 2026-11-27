@@ -3,9 +3,6 @@
 /out/
 
 # Duplicate folders kept outside the active app/build paths
-/app 2/
-/node_modules 2/
-/out 2/
 /tto-video.mp4
 
 # Local build and operating-system artifacts
